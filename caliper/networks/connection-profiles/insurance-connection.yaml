@@ -1,0 +1,83 @@
+name: MedTwin-Insurance-Network
+version: 1.0.0
+client:
+  organization: InsuranceMSP
+  connection:
+    timeout:
+      peer:
+        endorser: '300'
+      orderer: '300'
+
+channels:
+  healthcare-channel:
+    orderers:
+      - orderer.example.com
+    peers:
+      peer0.hospital.com:
+        endorsingPeer: true
+        chaincodeQuery: true
+        ledgerQuery: true
+        eventSource: true
+      peer0.insurance.com:
+        endorsingPeer: true
+        chaincodeQuery: true
+        ledgerQuery: true
+        eventSource: true
+
+organizations:
+  HospitalMSP:
+    mspid: HospitalMSP
+    peers:
+      - peer0.hospital.com
+    certificateAuthorities:
+      - ca-hospital
+
+  InsuranceMSP:
+    mspid: InsuranceMSP
+    peers:
+      - peer0.insurance.com
+    certificateAuthorities:
+      - ca-insurance
+
+orderers:
+  orderer.example.com:
+    url: grpcs://localhost:7050
+    grpcOptions:
+      ssl-target-name-override: orderer.example.com
+      hostnameOverride: orderer.example.com
+    tlsCACerts:
+      path: /home/fabricuser/medtwin/MedTwinChain/network/crypto-config/ordererOrganizations/example.com/orderers/orderer.example.com/tls/ca.crt
+
+peers:
+  peer0.hospital.com:
+    url: grpcs://localhost:7051
+    grpcOptions:
+      ssl-target-name-override: peer0.hospital.com
+      hostnameOverride: peer0.hospital.com
+    tlsCACerts:
+      path: /home/fabricuser/medtwin/MedTwinChain/network/crypto-config/peerOrganizations/hospital.com/peers/peer0.hospital.com/tls/ca.crt
+
+  peer0.insurance.com:
+    url: grpcs://localhost:8051
+    grpcOptions:
+      ssl-target-name-override: peer0.insurance.com
+      hostnameOverride: peer0.insurance.com
+    tlsCACerts:
+      path: /home/fabricuser/medtwin/MedTwinChain/network/crypto-config/peerOrganizations/insurance.com/peers/peer0.insurance.com/tls/ca.crt
+
+certificateAuthorities:
+  ca-hospital:
+    url: https://localhost:7054
+    caName: ca-hospital
+    tlsCACerts:
+      path: /home/fabricuser/medtwin/MedTwinChain/network/crypto-config/peerOrganizations/hospital.com/ca/ca.hospital.com-cert.pem
+    httpOptions:
+      verify: false
+
+  ca-insurance:
+    url: https://localhost:8054
+    caName: ca-insurance
+    tlsCACerts:
+      path: /home/fabricuser/medtwin/MedTwinChain/network/crypto-config/peerOrganizations/insurance.com/ca/ca.insurance.com-cert.pem
+    httpOptions:
+      verify: false

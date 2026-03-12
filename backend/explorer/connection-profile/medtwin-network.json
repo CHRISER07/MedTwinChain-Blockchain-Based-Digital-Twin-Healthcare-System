@@ -1,0 +1,71 @@
+{
+  "name": "medtwin-network",
+  "version": "1.0.0",
+  "client": {
+    "tlsEnable": true,
+    "adminCredential": {
+      "id": "exploreradmin",
+      "password": "exploreradminpw"
+    },
+    "enableAuthentication": true,
+    "organization": "HospitalMSP",
+    "connection": {
+      "timeout": {
+        "peer": {
+          "endorser": "300"
+        },
+        "orderer": "300"
+      }
+    }
+  },
+  "channels": {
+    "healthcare-channel": {
+      "peers": {
+        "peer0.hospital.com": {},
+        "peer0.insurance.com": {}
+      }
+    }
+  },
+  "organizations": {
+    "HospitalMSP": {
+      "mspid": "HospitalMSP",
+      "adminPrivateKey": {
+        "path": "/tmp/crypto/peerOrganizations/hospital.com/users/Admin@hospital.com/msp/keystore/priv_sk"
+      },
+      "peers": ["peer0.hospital.com"],
+      "signedCert": {
+        "path": "/tmp/crypto/peerOrganizations/hospital.com/users/Admin@hospital.com/msp/signcerts/Admin@hospital.com-cert.pem"
+      }
+    },
+    "InsuranceMSP": {
+      "mspid": "InsuranceMSP",
+      "adminPrivateKey": {
+        "path": "/tmp/crypto/peerOrganizations/insurance.com/users/Admin@insurance.com/msp/keystore/priv_sk"
+      },
+      "peers": ["peer0.insurance.com"],
+      "signedCert": {
+        "path": "/tmp/crypto/peerOrganizations/insurance.com/users/Admin@insurance.com/msp/signcerts/Admin@insurance.com-cert.pem"
+      }
+    }
+  },
+  "peers": {
+    "peer0.hospital.com": {
+      "tlsCACerts": {
+        "path": "/tmp/crypto/peerOrganizations/hospital.com/peers/peer0.hospital.com/tls/ca.crt"
+      },
+      "url": "grpcs://peer0.hospital.com:7051",
+      "grpcOptions": {
+        "ssl-target-name-override": "peer0.hospital.com"
+      }
+    },
+    "peer0.insurance.com": {
+      "tlsCACerts": {
+        "path": "/tmp/crypto/peerOrganizations/insurance.com/peers/peer0.insurance.com/tls/ca.crt"
+      },
+      "url": "grpcs://peer0.insurance.com:8051",
+      "grpcOptions": {
+        "ssl-target-name-override": "peer0.insurance.com"
+      }
+    }
+  }
+}

@@ -1,0 +1,512 @@
+<!doctype html>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.5.0/Chart.min.js"></script>
+<script>
+    function plotChart(divId, chartData) {
+        // Convert from stringified html, to valid JSON
+        const chartDetails = JSON.parse(chartData.replace(/&quot;/g,'"'));
+        new Chart(document.getElementById(divId), {
+            type: chartDetails.type,
+            data: {
+                labels: chartDetails.labels,
+                datasets: chartDetails.datasets
+            },
+            options: {
+                legend: { display: chartDetails.legend },
+                title: {
+                    display: true,
+                    text: chartDetails.title
+                }
+            }
+        });
+    }
+</script>
+<html>
+<head>
+    <title>Hyperledger Caliper Report</title>
+    <meta charset="UTF-8"/>
+    <style type="text/css">
+        .left-column {
+            position: fixed;
+            width:20%;
+        }
+        .left-column ul {
+            display: block;
+            padding: 0;
+            list-style: none;
+            border-bottom: 1px solid #d9d9d9;
+            font-size: 14px;
+        }
+        .left-column h2{
+            font-size: 24px;
+            font-weight: 400;
+            margin-block-end: 0.5em;
+        }
+        .left-column h3{
+            font-size: 18px;
+            font-weight: 400;
+            margin-block-end: 0.5em;
+        }
+        .left-column li{
+            margin-left: 10px;
+            margin-bottom: 5px;
+            color: #5e6b73;
+        }
+        .right-column {
+            margin-left: 22%;
+            width:60%;
+        }
+        .right-column table {
+            font-size:11px;
+            color:#333333;
+            border-width: 1px;
+            border-color: #666666;
+            border-collapse: collapse;
+            margin-bottom: 10px;
+        }
+        .right-column h2{
+            font-weight: 400;
+        }
+        .right-column h3{
+            font-weight: 400;
+        }
+        .right-column h4 {
+            font-weight: 400;
+            margin-block-end: 0;
+        }
+        .right-column th {
+            border-width: 1px;
+            font-size: small;
+            padding: 8px;
+            border-style: solid;
+            border-color: #666666;
+            background-color: #f2f2f2;
+        }
+        .right-column td {
+            border-width: 1px;
+            font-size: small;
+            padding: 8px;
+            border-style: solid;
+            border-color: #666666;
+            background-color: #ffffff;
+            font-weight: 400;
+        }
+        .tag {
+            margin-bottom: 10px;
+            padding: 5px 10px;
+        }
+        pre {
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            background-color: #f2f2f2;
+            -webkit-border-radius: 5px;
+            -moz-border-radius: 5px;
+            -khtml-border-radius: 5px;
+            overflow:auto;
+            max-height:300px;
+            font-size:12px;
+        }
+        .charting {
+            display:flex;
+            flex-direction:row;
+            flex-wrap: wrap;
+            page-break-inside: auto;
+        }
+        .chart {
+            display:flex;
+            flex:1;
+            max-width: 50%;
+        }
+    </style>
+</head>
+<body style="font-family: IBM Plex Sans; font-weight: 200;">
+    <main>
+        <div class="left-column">
+            <img src="https://hyperledger.github.io/caliper/assets/img/hyperledger_caliper_logo_color.png" style="width:95%;" alt="">
+            <ul>
+                <h3>&nbspBasic information</h3>
+                <li>DLT: &nbsp<span style="font-weight: 500;">fabric</span></li>
+                <li>Name: &nbsp<span style="font-weight: 500;">MedTwin-Performance-Benchmark-v2</span></li>
+                <li>Description: &nbsp<span style="font-weight: 500;">Improved performance testing with proper dependency management</span></li>
+                <li>Benchmark Rounds: &nbsp<span style="font-weight: 500;">10</span></li>
+                <li><a href="#benchmarkInfo">Details</a></li>
+            </ul>
+            <ul>
+                <h3>&nbspBenchmark results</h3>
+                <li><a href="#benchmarksummary">Summary</a></li>
+                    <li><a href="#register-patients-low">register-patients-low</a></li>
+                    <li><a href="#register-patients-medium">register-patients-medium</a></li>
+                    <li><a href="#register-patients-high">register-patients-high</a></li>
+                    <li><a href="#query-patients">query-patients</a></li>
+                    <li><a href="#create-records">create-records</a></li>
+                    <li><a href="#submit-claims">submit-claims</a></li>
+                    <li><a href="#mixed-workload">mixed-workload</a></li>
+                    <li><a href="#stress-test">stress-test</a></li>
+                    <li><a href="#query-stress">query-stress</a></li>
+            </ul>
+            <ul>
+                <h3>&nbspSystem under test</h3>
+                <li><a href="#sutdetails">Details</a></li>
+            </ul>
+        </div>
+
+        <div class="right-column">
+            <h1 style="padding-top: 3em; font-weight: 500;">Caliper report</h1>
+            <div style="border-bottom: 1px solid #d9d9d9; margin-bottom: 10px;" id="benchmarksummary">
+                <table style="min-width: 100%;">
+                    <h3>Summary of performance metrics</h3>
+                    <tr>
+                         <th>Name</th> <th>Succ</th> <th>Fail</th> <th>Send Rate (TPS)</th> <th>Max Latency (s)</th> <th>Min Latency (s)</th> <th>Avg Latency (s)</th> <th>Throughput (TPS)</th>
+                    </tr>
+
+                    <tr>
+                         <td>register-patients-low</td> <td>100</td> <td>0</td> <td>10.5</td> <td>0.02</td> <td>0.00</td> <td>0.01</td> <td>10.5</td>
+                    </tr>
+                    <tr>
+                         <td>register-patients-medium</td> <td>0</td> <td>495</td> <td>49.9</td> <td>-</td> <td>-</td> <td>-</td> <td>49.9</td>
+                    </tr>
+                    <tr>
+                         <td>register-patients-high</td> <td>0</td> <td>1000</td> <td>100.3</td> <td>-</td> <td>-</td> <td>-</td> <td>100.3</td>
+                    </tr>
+                    <tr>
+                         <td>query-patients</td> <td>500</td> <td>0</td> <td>50.4</td> <td>0.01</td> <td>0.00</td> <td>0.00</td> <td>50.4</td>
+                    </tr>
+                    <tr>
+                         <td>create-records</td> <td>0</td> <td>500</td> <td>30.2</td> <td>-</td> <td>-</td> <td>-</td> <td>30.2</td>
+                    </tr>
+                    <tr>
+                         <td>submit-claims</td> <td>0</td> <td>300</td> <td>20.3</td> <td>-</td> <td>-</td> <td>-</td> <td>20.3</td>
+                    </tr>
+                    <tr>
+                         <td>mixed-workload</td> <td>450</td> <td>550</td> <td>50.2</td> <td>2.07</td> <td>0.00</td> <td>0.06</td> <td>48.6</td>
+                    </tr>
+                    <tr>
+                         <td>stress-test</td> <td>0</td> <td>2000</td> <td>200.0</td> <td>-</td> <td>-</td> <td>-</td> <td>199.9</td>
+                    </tr>
+                    <tr>
+                         <td>query-stress</td> <td>500</td> <td>500</td> <td>100.2</td> <td>0.01</td> <td>0.00</td> <td>0.00</td> <td>100.1</td>
+                    </tr>
+                </table>
+            </div>
+            <div style="border-bottom: 1px solid #d9d9d9; padding-bottom: 10px;" id="register-patients-low">
+                <h2>Benchmark round: register-patients-low</h2>
+                <p>Register initial batch of patients (low rate)</p>
+                <pre style="overflow: visible;white-space: pre-wrap;max-height:100%;">rateControl:
+  type: fixed-rate
+  opts:
+    tps: 10
+</pre>
+                        <h3>Performance metrics for register-patients-low</h3>
+                            <table style="min-width: 100%;">
+                                <tr>
+                                     <th>Name</th> <th>Succ</th> <th>Fail</th> <th>Send Rate (TPS)</th> <th>Max Latency (s)</th> <th>Min Latency (s)</th> <th>Avg Latency (s)</th> <th>Throughput (TPS)</th>
+                                </tr>
+                                <tr>
+                                     <td>register-patients-low</td> <td>100</td> <td>0</td> <td>10.5</td> <td>0.02</td> <td>0.00</td> <td>0.01</td> <td>10.5</td>
+                                </tr>
+                            </table>
+                        <h3>Resource utilization for register-patients-low</h3>
+            </div>
+
+            <div style="border-bottom: 1px solid #d9d9d9; padding-bottom: 10px;" id="register-patients-medium">
+                <h2>Benchmark round: register-patients-medium</h2>
+                <p>Register patients with medium transaction rate</p>
+                <pre style="overflow: visible;white-space: pre-wrap;max-height:100%;">rateControl:
+  type: fixed-rate
+  opts:
+    tps: 50
+</pre>
+                        <h3>Performance metrics for register-patients-medium</h3>
+                            <table style="min-width: 100%;">
+                                <tr>
+                                     <th>Name</th> <th>Succ</th> <th>Fail</th> <th>Send Rate (TPS)</th> <th>Max Latency (s)</th> <th>Min Latency (s)</th> <th>Avg Latency (s)</th> <th>Throughput (TPS)</th>
+                                </tr>
+                                <tr>
+                                     <td>register-patients-medium</td> <td>0</td> <td>495</td> <td>49.9</td> <td>-</td> <td>-</td> <td>-</td> <td>49.9</td>
+                                </tr>
+                            </table>
+                        <h3>Resource utilization for register-patients-medium</h3>
+            </div>
+
+            <div style="border-bottom: 1px solid #d9d9d9; padding-bottom: 10px;" id="register-patients-high">
+                <h2>Benchmark round: register-patients-high</h2>
+                <p>Register patients with high transaction rate</p>
+                <pre style="overflow: visible;white-space: pre-wrap;max-height:100%;">rateControl:
+  type: fixed-rate
+  opts:
+    tps: 100
+</pre>
+                        <h3>Performance metrics for register-patients-high</h3>
+                            <table style="min-width: 100%;">
+                                <tr>
+                                     <th>Name</th> <th>Succ</th> <th>Fail</th> <th>Send Rate (TPS)</th> <th>Max Latency (s)</th> <th>Min Latency (s)</th> <th>Avg Latency (s)</th> <th>Throughput (TPS)</th>
+                                </tr>
+                                <tr>
+                                     <td>register-patients-high</td> <td>0</td> <td>1000</td> <td>100.3</td> <td>-</td> <td>-</td> <td>-</td> <td>100.3</td>
+                                </tr>
+                            </table>
+                        <h3>Resource utilization for register-patients-high</h3>
+            </div>
+
+            <div style="border-bottom: 1px solid #d9d9d9; padding-bottom: 10px;" id="query-patients">
+                <h2>Benchmark round: query-patients</h2>
+                <p>Query patient records</p>
+                <pre style="overflow: visible;white-space: pre-wrap;max-height:100%;">rateControl:
+  type: fixed-rate
+  opts:
+    tps: 50
+</pre>
+                        <h3>Performance metrics for query-patients</h3>
+                            <table style="min-width: 100%;">
+                                <tr>
+                                     <th>Name</th> <th>Succ</th> <th>Fail</th> <th>Send Rate (TPS)</th> <th>Max Latency (s)</th> <th>Min Latency (s)</th> <th>Avg Latency (s)</th> <th>Throughput (TPS)</th>
+                                </tr>
+                                <tr>
+                                     <td>query-patients</td> <td>500</td> <td>0</td> <td>50.4</td> <td>0.01</td> <td>0.00</td> <td>0.00</td> <td>50.4</td>
+                                </tr>
+                            </table>
+                        <h3>Resource utilization for query-patients</h3>
+            </div>
+
+            <div style="border-bottom: 1px solid #d9d9d9; padding-bottom: 10px;" id="create-records">
+                <h2>Benchmark round: create-records</h2>
+                <p>Create medical records for existing patients</p>
+                <pre style="overflow: visible;white-space: pre-wrap;max-height:100%;">rateControl:
+  type: fixed-rate
+  opts:
+    tps: 30
+</pre>
+                        <h3>Performance metrics for create-records</h3>
+                            <table style="min-width: 100%;">
+                                <tr>
+                                     <th>Name</th> <th>Succ</th> <th>Fail</th> <th>Send Rate (TPS)</th> <th>Max Latency (s)</th> <th>Min Latency (s)</th> <th>Avg Latency (s)</th> <th>Throughput (TPS)</th>
+                                </tr>
+                                <tr>
+                                     <td>create-records</td> <td>0</td> <td>500</td> <td>30.2</td> <td>-</td> <td>-</td> <td>-</td> <td>30.2</td>
+                                </tr>
+                            </table>
+                        <h3>Resource utilization for create-records</h3>
+            </div>
+
+            <div style="border-bottom: 1px solid #d9d9d9; padding-bottom: 10px;" id="submit-claims">
+                <h2>Benchmark round: submit-claims</h2>
+                <p>Submit insurance claims</p>
+                <pre style="overflow: visible;white-space: pre-wrap;max-height:100%;">rateControl:
+  type: fixed-rate
+  opts:
+    tps: 20
+</pre>
+                        <h3>Performance metrics for submit-claims</h3>
+                            <table style="min-width: 100%;">
+                                <tr>
+                                     <th>Name</th> <th>Succ</th> <th>Fail</th> <th>Send Rate (TPS)</th> <th>Max Latency (s)</th> <th>Min Latency (s)</th> <th>Avg Latency (s)</th> <th>Throughput (TPS)</th>
+                                </tr>
+                                <tr>
+                                     <td>submit-claims</td> <td>0</td> <td>300</td> <td>20.3</td> <td>-</td> <td>-</td> <td>-</td> <td>20.3</td>
+                                </tr>
+                            </table>
+                        <h3>Resource utilization for submit-claims</h3>
+            </div>
+
+            <div style="border-bottom: 1px solid #d9d9d9; padding-bottom: 10px;" id="mixed-workload">
+                <h2>Benchmark round: mixed-workload</h2>
+                <p>Mixed operations simulating real usage</p>
+                <pre style="overflow: visible;white-space: pre-wrap;max-height:100%;">rateControl:
+  type: fixed-rate
+  opts:
+    tps: 50
+</pre>
+                        <h3>Performance metrics for mixed-workload</h3>
+                            <table style="min-width: 100%;">
+                                <tr>
+                                     <th>Name</th> <th>Succ</th> <th>Fail</th> <th>Send Rate (TPS)</th> <th>Max Latency (s)</th> <th>Min Latency (s)</th> <th>Avg Latency (s)</th> <th>Throughput (TPS)</th>
+                                </tr>
+                                <tr>
+                                     <td>mixed-workload</td> <td>450</td> <td>550</td> <td>50.2</td> <td>2.07</td> <td>0.00</td> <td>0.06</td> <td>48.6</td>
+                                </tr>
+                            </table>
+                        <h3>Resource utilization for mixed-workload</h3>
+            </div>
+
+            <div style="border-bottom: 1px solid #d9d9d9; padding-bottom: 10px;" id="stress-test">
+                <h2>Benchmark round: stress-test</h2>
+                <p>Stress test with maximum load</p>
+                <pre style="overflow: visible;white-space: pre-wrap;max-height:100%;">rateControl:
+  type: fixed-rate
+  opts:
+    tps: 200
+</pre>
+                        <h3>Performance metrics for stress-test</h3>
+                            <table style="min-width: 100%;">
+                                <tr>
+                                     <th>Name</th> <th>Succ</th> <th>Fail</th> <th>Send Rate (TPS)</th> <th>Max Latency (s)</th> <th>Min Latency (s)</th> <th>Avg Latency (s)</th> <th>Throughput (TPS)</th>
+                                </tr>
+                                <tr>
+                                     <td>stress-test</td> <td>0</td> <td>2000</td> <td>200.0</td> <td>-</td> <td>-</td> <td>-</td> <td>199.9</td>
+                                </tr>
+                            </table>
+                        <h3>Resource utilization for stress-test</h3>
+            </div>
+
+            <div style="border-bottom: 1px solid #d9d9d9; padding-bottom: 10px;" id="query-stress">
+                <h2>Benchmark round: query-stress</h2>
+                <p>High-throughput query operations</p>
+                <pre style="overflow: visible;white-space: pre-wrap;max-height:100%;">rateControl:
+  type: fixed-rate
+  opts:
+    tps: 100
+</pre>
+                        <h3>Performance metrics for query-stress</h3>
+                            <table style="min-width: 100%;">
+                                <tr>
+                                     <th>Name</th> <th>Succ</th> <th>Fail</th> <th>Send Rate (TPS)</th> <th>Max Latency (s)</th> <th>Min Latency (s)</th> <th>Avg Latency (s)</th> <th>Throughput (TPS)</th>
+                                </tr>
+                                <tr>
+                                     <td>query-stress</td> <td>500</td> <td>500</td> <td>100.2</td> <td>0.01</td> <td>0.00</td> <td>0.00</td> <td>100.1</td>
+                                </tr>
+                            </table>
+                        <h3>Resource utilization for query-stress</h3>
+            </div>
+
+            <div style="border-bottom: 1px solid #d9d9d9; padding-bottom: 10px;">
+                <h2>Test Environment</h2>
+                <h3>benchmark config</h3>
+                <pre id="benchmarkInfo" style="overflow: visible;white-space: pre-wrap;max-height:100%;">name: MedTwin-Performance-Benchmark-v2
+description: Improved performance testing with proper dependency management
+workers:
+  number: 5
+rounds:
+  - label: register-patients-low
+    description: Register initial batch of patients (low rate)
+    txNumber: 100
+    rateControl:
+      type: fixed-rate
+      opts:
+        tps: 10
+    workload:
+      module: workloads&#x2F;queryPatient.js
+      arguments:
+        startId: 1000
+        endId: 1100
+  - label: register-patients-medium
+    description: Register patients with medium transaction rate
+    txNumber: 500
+    rateControl:
+      type: fixed-rate
+      opts:
+        tps: 50
+    workload:
+      module: workloads&#x2F;registerPatient.js
+      arguments:
+        startId: 2000
+        endId: 2500
+  - label: register-patients-high
+    description: Register patients with high transaction rate
+    txNumber: 1000
+    rateControl:
+      type: fixed-rate
+      opts:
+        tps: 100
+    workload:
+      module: workloads&#x2F;registerPatient.js
+      arguments:
+        startId: 3000
+        endId: 4000
+  - label: query-patients
+    description: Query patient records
+    txNumber: 500
+    rateControl:
+      type: fixed-rate
+      opts:
+        tps: 50
+    workload:
+      module: workloads&#x2F;queryPatient.js
+      arguments:
+        startId: 1000
+        endId: 1100
+  - label: create-records
+    description: Create medical records for existing patients
+    txNumber: 500
+    rateControl:
+      type: fixed-rate
+      opts:
+        tps: 30
+    workload:
+      module: workloads&#x2F;createMedicalRecord.js
+      arguments:
+        startId: 5000
+        patientStartId: 3000
+        patientEndId: 4000
+  - label: submit-claims
+    description: Submit insurance claims
+    txNumber: 300
+    rateControl:
+      type: fixed-rate
+      opts:
+        tps: 20
+    workload:
+      module: workloads&#x2F;submitClaim.js
+      arguments:
+        startId: 7000
+        patientStartId: 3000
+        patientEndId: 4000
+        recordStartId: 5000
+        recordEndId: 5500
+  - label: mixed-workload
+    description: Mixed operations simulating real usage
+    txNumber: 1000
+    rateControl:
+      type: fixed-rate
+      opts:
+        tps: 50
+    workload:
+      module: workloads&#x2F;mixedWorkload.js
+      arguments:
+        operations:
+          - register: 30%
+          - query: 40%
+          - createRecord: 20%
+          - submitClaim: 10%
+  - label: stress-test
+    description: Stress test with maximum load
+    txNumber: 2000
+    rateControl:
+      type: fixed-rate
+      opts:
+        tps: 200
+    workload:
+      module: workloads&#x2F;registerPatient.js
+      arguments:
+        startId: 10000
+        endId: 12000
+  - label: query-stress
+    description: High-throughput query operations
+    txNumber: 1000
+    rateControl:
+      type: fixed-rate
+      opts:
+        tps: 100
+    workload:
+      module: workloads&#x2F;queryPatient.js
+      arguments:
+        startId: 1000
+        endId: 4000
+  - label: complete-workflow
+    description: Full patient journey from registration to claim approval
+    txNumber: 200
+    rateControl:
+      type: fixed-rate
+      opts:
+        tps: 20
+    workload:
+      module: workloads&#x2F;completeWorkflow.js
+      arguments:
+        startId: 50000
+</pre>
+                <h3>SUT</h3>
+                <pre id="sutdetails">not provided</pre>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

@@ -1,0 +1,190 @@
+test:
+  name: MedTwin-Performance-Benchmark
+  description: Comprehensive performance testing for MedTwin Healthcare Blockchain
+  workers:
+    number: 5
+  rounds:
+    # Round 1: Patient Registration - Low Load
+    - label: register-patients-low
+      description: Register patients with low transaction rate
+      txNumber: 100
+      rateControl:
+        type: fixed-rate
+        opts:
+          tps: 10
+      workload:
+        module: workloads/registerPatient.js
+        arguments:
+          startId: 1000
+          endId: 1100
+
+    # Round 2: Patient Registration - Medium Load
+    - label: register-patients-medium
+      description: Register patients with medium transaction rate
+      txNumber: 500
+      rateControl:
+        type: fixed-rate
+        opts:
+          tps: 50
+      workload:
+        module: workloads/registerPatient.js
+        arguments:
+          startId: 2000
+          endId: 2500
+
+    # Round 3: Patient Registration - High Load
+    - label: register-patients-high
+      description: Register patients with high transaction rate
+      txNumber: 1000
+      rateControl:
+        type: fixed-rate
+        opts:
+          tps: 100
+      workload:
+        module: workloads/registerPatient.js
+        arguments:
+          startId: 3000
+          endId: 4000
+
+    # Round 4: Query Patients
+    - label: query-patients
+      description: Query patient records
+      txNumber: 500
+      rateControl:
+        type: fixed-rate
+        opts:
+          tps: 50
+      workload:
+        module: workloads/queryPatient.js
+        arguments:
+          startId: 1000
+          endId: 1500
+
+    # Round 5: Create Medical Records
+    - label: create-records
+      description: Create medical records
+      txNumber: 500
+      rateControl:
+        type: fixed-rate
+        opts:
+          tps: 30
+      workload:
+        module: workloads/createMedicalRecord.js
+        arguments:
+          startId: 5000
+          patientStartId: 1000
+
+    # Round 6: Submit Insurance Claims
+    - label: submit-claims
+      description: Submit insurance claims
+      txNumber: 300
+      rateControl:
+        type: fixed-rate
+        opts:
+          tps: 20
+      workload:
+        module: workloads/submitClaim.js
+        arguments:
+          startId: 7000
+          patientStartId: 1000
+
+    # Round 7: Mixed Workload
+    - label: mixed-workload
+      description: Mixed operations simulating real usage
+      txNumber: 1000
+      rateControl:
+        type: fixed-rate
+        opts:
+          tps: 50
+      workload:
+        module: workloads/mixedWorkload.js
+        arguments:
+          operations:
+            - register: 30%
+            - query: 40%
+            - createRecord: 20%
+            - submitClaim: 10%
+
+    # Round 8: Stress Test
+    - label: stress-test
+      description: Stress test with maximum load
+      txNumber: 2000
+      rateControl:
+        type: fixed-rate
+        opts:
+          tps: 200
+      workload:
+        module: workloads/registerPatient.js
+        arguments:
+          startId: 10000
+          endId: 12000
+
+    # Round 9: Import full dataset (patients)
+    - label: import-patients
+      description: Bulk register patients from file
+      txNumber: 0 # txCount determined by dataset size
+      rateControl:
+        type: fixed-rate
+        opts:
+          tps: 50
+      workload:
+        module: workloads/importData.js
+        arguments:
+          dataFile: "../network/data/patients.json"
+
+    # Round 10: Import medical records
+    - label: import-records
+      description: Bulk create medical records
+      txNumber: 0
+      rateControl:
+        type: fixed-rate
+        opts:
+          tps: 50
+      workload:
+        module: workloads/importData.js
+        arguments:
+          dataFile: "../network/data/records.json"
+
+    # Round 11: Import claims
+    - label: import-claims
+      description: Bulk submit insurance claims
+      txNumber: 0
+      rateControl:
+        type: fixed-rate
+        opts:
+          tps: 20
+      workload:
+        module: workloads/importData.js
+        arguments:
+          dataFile: "../network/data/claims.json"
+
+    # Round 12: Import twins
+    - label: import-twins
+      description: Bulk create digital twins
+      txNumber: 0
+      rateControl:
+        type: fixed-rate
+        opts:
+          tps: 20
+      workload:
+        module: workloads/importData.js
+        arguments:
+          dataFile: "../network/data/twins.json"
+
+monitors:
+  resource:
+    - module: docker
+      options:
+        interval: 5
+        containers:
+          - peer0.hospital.com
+          - peer0.insurance.com
+          - orderer.example.com
+          - couchdb-hospital
+          - couchdb-insurance
+    - module: prometheus
+      options:
+        url: "http://localhost:9090"
+        metrics:
+          include: [peer*, orderer*, couch*]
+        push_url: "http://localhost:9091"

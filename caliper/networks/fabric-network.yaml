@@ -1,0 +1,39 @@
+name: MedTwin-Fabric-Network
+version: "2.0.0"
+
+caliper:
+  blockchain: fabric
+
+channels:
+  - channelName: healthcare-channel
+    contracts:
+      - id: medtwin
+        version: v2.0
+        language: golang
+        path: ../network/chaincode/healthcare
+        metadataPath: ""
+
+organizations:
+  - mspid: HospitalMSP
+    identities:
+      certificates:
+        - name: "admin-Hospital"
+          clientPrivateKey:
+            path: "/home/fabricuser/medtwin/MedTwinChain/network/crypto-config/peerOrganizations/hospital.com/users/Admin@hospital.com/msp/keystore/priv_sk"
+          clientSignedCert:
+            path: "/home/fabricuser/medtwin/MedTwinChain/network/crypto-config/peerOrganizations/hospital.com/users/Admin@hospital.com/msp/signcerts/Admin@hospital.com-cert.pem"
+    connectionProfile:
+      path: "/home/fabricuser/medtwin/MedTwinChain/caliper/networks/connection-profiles/hospital-connection.yaml"
+      discover: true
+
+  - mspid: InsuranceMSP
+    identities:
+      certificates:
+        - name: "admin-Insurance"
+          clientPrivateKey:
+            path: "/home/fabricuser/medtwin/MedTwinChain/network/crypto-config/peerOrganizations/insurance.com/users/Admin@insurance.com/msp/keystore/priv_sk"
+          clientSignedCert:
+            path: "/home/fabricuser/medtwin/MedTwinChain/network/crypto-config/peerOrganizations/insurance.com/users/Admin@insurance.com/msp/signcerts/Admin@insurance.com-cert.pem"
+    connectionProfile:
+      path: "/home/fabricuser/medtwin/MedTwinChain/caliper/networks/connection-profiles/insurance-connection.yaml"
+      discover: true

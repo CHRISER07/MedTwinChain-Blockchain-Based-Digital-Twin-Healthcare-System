@@ -1,0 +1,25 @@
+node_modules/
+.env
+.env.local
+wallet/
+logs/
+*.log
+reports/
+caliper/node_modules/
+caliper/reports/
+caliper/*.tar.gz
+
+# ignore chaincode build artifacts
+network/chaincode/healthcare/*.tar.gz
+network/chaincode/healthcare/config_block.pb
+network/chaincode/healthcare/chaincode
+.DS_Store
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+dist/
+build/
+*.pid
+.history/

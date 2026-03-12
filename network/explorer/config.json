@@ -1,0 +1,9 @@
+{
+  "network-configs": {
+    "medtwin-network": {
+      "name": "MedTwin Healthcare Network",
+      "profile": "./connection-profile/medtwin-network.json"
+    }
+  },
+  "license": "Apache-2.0"
+}
