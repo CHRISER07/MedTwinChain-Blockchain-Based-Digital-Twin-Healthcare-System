@@ -490,11 +490,8 @@ Performance testing framework
 
 ## 📝 License./clean.sh # answer “yes” and optionally remove chaincode artifacts
 
-MIT
 
-## 👥 Contributors
 
-MedTwin Development Team
 
 ## 📞 Support
 
@@ -509,3 +506,4 @@ For issues, questions, or contributions, please refer to the specific component 
 **Last Updated:** February 2025
 **Fabric Version:** 2.5
 **Node.js Version:** 14+
+
